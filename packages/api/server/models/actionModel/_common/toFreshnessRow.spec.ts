@@ -1,11 +1,5 @@
-import { expect } from 'chai';
-
-import toFreshnessRow from './toFreshnessRow';
-import { ActionMetricsRow } from '../fetch/fetchMetrics';
-import { INDICATOR_KEYS, SCOLAIRE_KEYS, NON_SCOLAIRE_KEYS } from './indicatorKeys';
-
 /**
- * Contrat testé : `_common/toFreshnessRow.ts`
+ * @file Contrat testé : `_common/toFreshnessRow.ts`
  *
  *   export default function toFreshnessRow(row: ActionMetricsRow): FreshnessRow
  *
@@ -15,6 +9,13 @@ import { INDICATOR_KEYS, SCOLAIRE_KEYS, NON_SCOLAIRE_KEYS } from './indicatorKey
  *   - scolaire_updated_at   : idem avec SCOLAIRE_KEYS et row.updated_at_scolaire.
  * Une date de mise à jour absente (null) donne null. 0 est une valeur ; null, undefined et '' n'en sont pas.
  */
+
+import { expect } from 'chai';
+
+import toFreshnessRow from './toFreshnessRow';
+import { ActionMetricsRow } from '../fetch/fetchMetrics';
+import { INDICATOR_KEYS, SCOLAIRE_KEYS, NON_SCOLAIRE_KEYS } from './indicatorKeys';
+
 const INDICATORS_DATE = new Date(2026, 2, 10, 8, 0, 0, 0);
 const SCOLAIRE_DATE = new Date(2026, 4, 20, 9, 30, 0, 0);
 

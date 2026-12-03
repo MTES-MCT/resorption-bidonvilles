@@ -1,10 +1,5 @@
-import { expect } from 'chai';
-
-import buildReportFilters from './buildReportFilters';
-import { ReportFilters } from './ReportFilters.d';
-
 /**
- * Contrat testé : `fetchReport/buildReportFilters.ts` (fonction pure, sans I/O)
+ * @file Contrat testé : `fetchReport/buildReportFilters.ts` (fonction pure, sans I/O)
  *
  *   export default function buildReportFilters(filters: ReportFilters, now: Date)
  *       : { where: string[], replacements: Record<string, unknown> }
@@ -31,6 +26,12 @@ import { ReportFilters } from './ReportFilters.d';
  *      region -> r.code = code ; departement -> d.code = code ; epci / city / autre typeUid inconnu -> aucune action
  *      (fragment `FALSE`, comme le front) ; `nation` -> pas de filtre géographique.
  */
+
+import { expect } from 'chai';
+
+import buildReportFilters from './buildReportFilters';
+import { ReportFilters } from './ReportFilters.d';
+
 const NOW = new Date(2026, 10, 26, 14, 30, 0, 0);
 const HOSTILE = '\'; DROP TABLE x; --';
 
@@ -43,7 +44,12 @@ function build(filters: ReportFilters, now: Date = NOW) {
     return { where: where.map(normalize), replacements };
 }
 
-// Vrai si la première parenthèse ouvrante est refermée par la dernière (fragment sûr à joindre par AND).
+/**
+ * Indique si la première parenthèse ouvrante est refermée par la dernière (fragment sûr à joindre par AND).
+ *
+ * @param fragment Fragment SQL à tester
+ * @returns `true` si le fragment est entièrement entouré d'une paire de parenthèses
+ */
 function isWrapped(fragment: string): boolean {
     if (!fragment.startsWith('(') || !fragment.endsWith(')')) {
         return false;

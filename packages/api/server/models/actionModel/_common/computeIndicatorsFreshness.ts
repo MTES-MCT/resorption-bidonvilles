@@ -1,15 +1,6 @@
+import { FreshnessRow, IndicatorsFreshness } from './Freshness';
+
 const DAY_IN_MS = 86_400_000;
-
-export type FreshnessRow = {
-    year: number,
-    indicators_updated_at: number | null,
-    scolaire_updated_at: number | null,
-};
-
-export type IndicatorsFreshness = {
-    isUpToDate90Days: boolean,
-    isUpToDate180Days: boolean,
-};
 
 /**
  * Une ligne compte si elle est de l'année N-1 avec des indicateurs non scolaires récents, ou de l'année N avec des

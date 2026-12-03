@@ -1,10 +1,5 @@
-import { expect } from 'chai';
-import { validationResult } from 'express-validator';
-
-import validators, { extractReportFilters } from './action.exportList.validator';
-
 /**
- * Contrat testé : `controllers/action/exportList/action.exportList.validator.ts`
+ * @file Contrat testé : `controllers/action/exportList/action.exportList.validator.ts`
  *
  * POINT D'ACCÈS CHOISI :
  *  - export par défaut : tableau de chaînes de validation express-validator (`query(...)`), à brancher sur la route
@@ -26,9 +21,21 @@ import validators, { extractReportFilters } from './action.exportList.validator'
  *  - dihalFinancing : valeur unique ou tableau ; chaque valeur est `all` ou une année à 4 chiffres ;
  *  - un paramètre scalaire envoyé en tableau (?status=a&status=b) ou en objet est rejeté (type confusion CodeQL).
  */
+
+import { expect } from 'chai';
+import { validationResult } from 'express-validator';
+
+import validators, { extractReportFilters } from './action.exportList.validator';
+
 type Query = Record<string, unknown>;
 
-// `year` est un paramètre de route (`/actions/export/excel/:year`) : toujours présent, valide par défaut
+/**
+ * Exécute les validateurs sur une requête factice.
+ * `year` est un paramètre de route (`/actions/export/excel/:year`) : toujours présent, valide par défaut.
+ *
+ * @param query Paramètres de requête (query string)
+ * @param params Paramètres de route
+ */
 async function runValidators(query: Query, params: Query = { year: '2025' }) {
     const req: { query: Query, body: Query, params: Query } = { query: { ...query }, body: {}, params: { ...params } };
     await validators.reduce(

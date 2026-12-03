@@ -1,9 +1,5 @@
-import { expect } from 'chai';
-
-import isActiveInYear from './isActiveInYear';
-
 /**
- * Contrat testé : `_common/isActiveInYear.ts`
+ * @file Contrat testé : `_common/isActiveInYear.ts`
  *
  *   export default function isActiveInYear(startedAt: number | Date, endedAt: number | Date | null, year: number): boolean
  *
@@ -11,6 +7,11 @@ import isActiveInYear from './isActiveInYear';
  * un objet Date. Une action est active dans `year` si started_at <= 31/12/year 23:59:59.999 (heure locale) et
  * (ended_at nul ou ended_at >= 01/01/year 00:00:00 heure locale).
  */
+
+import { expect } from 'chai';
+
+import isActiveInYear from './isActiveInYear';
+
 function at(year: number, month: number, day: number, hours = 0, minutes = 0, seconds = 0, ms = 0): number {
     return new Date(year, month - 1, day, hours, minutes, seconds, ms).getTime();
 }

@@ -75,8 +75,16 @@ function natureDate(
     return areKeysEqual(existing, incoming, keys) ? (previousDate ?? null) : now;
 }
 
-// Dates de fraîcheur par nature d'une année réécrite. Une année présente en plusieurs lignes de rang 1 (données
-// héritées) est traitée comme nouvelle : date du jour pour toute nature renseignée.
+/**
+ * Calcule les dates de fraîcheur par nature d'une année réécrite.
+ * Une année présente en plusieurs lignes de rang 1 (données héritées) est traitée comme nouvelle : date du jour
+ * pour toute nature renseignée.
+ *
+ * @param rows Lignes de rang 1 existantes pour l'année
+ * @param incoming Indicateurs envoyés pour l'année
+ * @param now Date de référence
+ * @returns Les dates de mise à jour des indicateurs non scolaires et scolaires
+ */
 function computeNatureDates(rows: ActionMetricsRow[] | undefined, incoming: YearIndicators, now: Date): MetricsNatureDates {
     const existing = rows?.length === 1 ? rows[0] : undefined;
 

@@ -57,7 +57,14 @@ function buildDihalFinancingClause(dihalFinancing: string[], replacements: Recor
     return `${base} AND action_finances.year IN (:filter_dihal_years))`;
 }
 
-// Reproduit le comportement réel du front : action.location ne porte que region et departement
+/**
+ * Construit la clause SQL du filtre de lieu d'intervention.
+ * Reproduit le comportement réel du front : action.location ne porte que region et departement.
+ *
+ * @param location Filtre de lieu choisi dans la liste
+ * @param replacements Remplacements nommés de la requête, complétés par la fonction
+ * @returns La clause SQL, ou `null` si le filtre ne restreint rien
+ */
 function buildLocationClause(
     location: ReportLocationFilter,
     replacements: Record<string, unknown>,

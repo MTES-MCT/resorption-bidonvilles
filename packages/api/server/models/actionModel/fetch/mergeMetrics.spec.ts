@@ -1,16 +1,17 @@
+/**
+ * @file Contrat testé : `fetch/mergeMetrics.ts` (correctif « version des indicateurs »).
+ *
+ *  - metrics_updated_at = max(version_at) des lignes de rang 1 de l'action (et non plus created_at) ;
+ *  - les lignes de rang > 1 sont ignorées ;
+ *  - created_at / created_by exposés pour chaque ligne restent ceux de la ligne (inchangés).
+ */
+
 import { expect } from 'chai';
 
 import mergeMetrics from './mergeMetrics';
 import { ActionHash } from './hashActions';
 import { ActionMetricsRow } from './fetchMetrics';
 
-/**
- * Contrat testé : `fetch/mergeMetrics.ts` (correctif « version des indicateurs »).
- *
- *  - metrics_updated_at = max(version_at) des lignes de rang 1 de l'action (et non plus created_at) ;
- *  - les lignes de rang > 1 sont ignorées ;
- *  - created_at / created_by exposés pour chaque ligne restent ceux de la ligne (inchangés).
- */
 function buildHash(...ids: number[]): ActionHash {
     return ids.reduce((acc, id) => {
         acc[id] = { id, metrics: [], metrics_updated_at: null } as unknown as ActionHash[number];

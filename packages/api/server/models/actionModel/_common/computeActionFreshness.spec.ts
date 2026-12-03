@@ -1,10 +1,5 @@
-import { expect } from 'chai';
-
-import computeActionFreshness from './computeActionFreshness';
-import { FreshnessRow } from './computeIndicatorsFreshness';
-
 /**
- * Contrat testé : `_common/computeActionFreshness.ts`
+ * @file Contrat testé : `_common/computeActionFreshness.ts`
  *
  *   export default function computeActionFreshness(
  *       startedAt: number | Date, endedAt: number | Date | null, freshnessRows: FreshnessRow[], referenceDate: Date,
@@ -16,6 +11,12 @@ import { FreshnessRow } from './computeIndicatorsFreshness';
  *   - action active : les booléens viennent de computeIndicatorsFreshness(freshnessRows, referenceDate).
  * Les vraies fonctions sont utilisées (pas de double) : ce spec teste l'assemblage.
  */
+
+import { expect } from 'chai';
+
+import computeActionFreshness from './computeActionFreshness';
+import { FreshnessRow } from './Freshness';
+
 const DAY = 86_400_000;
 const REFERENCE = new Date(2026, 5, 15, 12, 0, 0, 0);
 const STARTED_2024 = new Date(2024, 0, 1).getTime();

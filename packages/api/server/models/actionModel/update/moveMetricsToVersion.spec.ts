@@ -1,3 +1,14 @@
+/**
+ * @file Contrat testé : `update/moveMetricsToVersion.ts`
+ *
+ *   export default function moveMetricsToVersion(actionId: number, versionId: number, years: number[], transaction: Transaction): Promise<unknown>
+ *
+ * UPDATE action_metrics SET fk_version = :versionId pour les lignes de RANG 1 de l'action (rang calculé en SQL sur la clé de
+ * version partagée `_common/metricsVersionKey`) dont l'année de `date` est dans :years.
+ * replacements { actionId, versionId, years } : AUCUN timestamp (pg = microsecondes, JS = millisecondes).
+ * Aucune requête si `years` est vide.
+ */
+
 import chai from 'chai';
 import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
@@ -7,16 +18,6 @@ import { rewiremock } from '#test/rewiremock';
 const { expect } = chai;
 chai.use(sinonChai);
 
-/**
- * Contrat testé : `update/moveMetricsToVersion.ts`
- *
- *   export default function moveMetricsToVersion(actionId: number, versionId: number, years: number[], transaction: Transaction): Promise<unknown>
- *
- * UPDATE action_metrics SET fk_version = :versionId pour les lignes de RANG 1 de l'action (rang calculé en SQL sur la clé de
- * version partagée `_common/metricsVersionKey`) dont l'année de `date` est dans :years.
- * replacements { actionId, versionId, years } : AUCUN timestamp (pg = microsecondes, JS = millisecondes).
- * Aucune requête si `years` est vide.
- */
 const sandbox = sinon.createSandbox();
 const stubs = {
     sequelize: {
@@ -136,7 +137,13 @@ describe('models/actionModel/update/moveMetricsToVersion() - matérialisation de
         return sql.replace(/\s+/g, ' ').trim();
     }
 
-    // Extrait l'affectation `colonne = COALESCE(...)` de la clause SET (parenthèses équilibrées)
+    /**
+     * Extrait l'affectation `colonne = COALESCE(...)` de la clause SET (parenthèses équilibrées).
+     *
+     * @param sql Requête SQL complète
+     * @param column Colonne dont on extrait l'affectation
+     * @returns L'affectation, ou `null` si elle est introuvable
+     */
     function extractCoalesce(sql: string, column: string): string | null {
         const normalized = normalize(sql);
         const start = normalized.match(new RegExp(`(?:SET|,)\\s*${column}\\s*=\\s*COALESCE\\s*\\(`));

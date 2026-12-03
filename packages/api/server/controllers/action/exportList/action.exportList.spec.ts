@@ -1,3 +1,18 @@
+/**
+ * @file Contrat testé : `controllers/action/exportList/action.exportList.ts`.
+ *
+ * Le controller lit `req.query` DÉJÀ validé, appelle `extractReportFilters(req.query)` (export nommé de
+ * `./action.exportList.validator`), puis `actionService.exportActions(req.user, req.params.year, filters)` et
+ * termine par `res.end(buffer)`.
+ *
+ * Contrat de route (non testé ici, aucun pattern de spec de route dans le repo) : `action.exportList.route.ts`
+ * DOIT brancher les validateurs de `./action.exportList.validator` (export par défaut) avant le controller,
+ * faute de quoi `req.query` n'est pas validé.
+ *
+ * En cas d'erreur du service, le controller répond avec le code et le `user_message` associés à `error.code`
+ * (défaut : 500), puis appelle `next(error.nativeError ?? error)`.
+ */
+
 import chai from 'chai';
 import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
@@ -11,20 +26,6 @@ import ServiceError from '#server/errors/ServiceError';
 const { expect } = chai;
 chai.use(sinonChai);
 
-/**
- * Contrat testé : `controllers/action/exportList/action.exportList.ts`.
- *
- * Le controller lit `req.query` DÉJÀ validé, appelle `extractReportFilters(req.query)` (export nommé de
- * `./action.exportList.validator`), puis `actionService.exportActions(req.user, req.params.year, filters)` et
- * termine par `res.end(buffer)`.
- *
- * Contrat de route (non testé ici, aucun pattern de spec de route dans le repo) : `action.exportList.route.ts`
- * DOIT brancher les validateurs de `./action.exportList.validator` (export par défaut) avant le controller,
- * faute de quoi `req.query` n'est pas validé.
- *
- * En cas d'erreur du service, le controller répond avec le code et le `user_message` associés à `error.code`
- * (défaut : 500), puis appelle `next(error.nativeError ?? error)`.
- */
 const sandbox = sinon.createSandbox();
 const stubs = {
     exportActions: sandbox.stub(),

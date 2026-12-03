@@ -12,7 +12,13 @@ function isAbsent(value: unknown): boolean {
     return value === undefined || value === null || value === '';
 }
 
-// Un paramètre scalaire envoyé en tableau ou en objet est rejeté (confusion de type)
+/**
+ * Indique si la valeur est une chaîne : un paramètre scalaire envoyé en tableau ou en objet est rejeté
+ * (confusion de type).
+ *
+ * @param value Valeur à tester
+ * @returns `true` si la valeur est une chaîne
+ */
 function isString(value: unknown): value is string {
     return typeof value === 'string';
 }
@@ -21,7 +27,14 @@ function isPositiveInteger(value: unknown): boolean {
     return isString(value) && /^\d{1,10}$/.test(value) && Number.parseInt(value, 10) >= 1 && Number.parseInt(value, 10) <= MAX_INTEGER;
 }
 
-// Valeur unique ou tableau de chaînes respectant le motif (les chaînes vides sont tolérées, puis retirées)
+/**
+ * Indique si la valeur est absente, ou est une chaîne ou un tableau de chaînes respectant le motif
+ * (les chaînes vides sont tolérées, puis retirées).
+ *
+ * @param value Valeur à tester
+ * @param pattern Motif que chaque chaîne non vide doit respecter
+ * @returns `true` si la valeur est acceptable
+ */
 function isListOfStrings(value: unknown, pattern: RegExp): boolean {
     if (value === undefined) {
         return true;

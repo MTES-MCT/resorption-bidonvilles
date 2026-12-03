@@ -1,14 +1,5 @@
-import chai from 'chai';
-import sinon from 'sinon';
-import sinonChai from 'sinon-chai';
-
-import { rewiremock } from '#test/rewiremock';
-
-const { expect } = chai;
-chai.use(sinonChai);
-
 /**
- * Contrat testé : `fetchReport/fetchReport.ts` (filtres de la liste, lignes de fraîcheur), en complément de
+ * @file Contrat testé : `fetchReport/fetchReport.ts` (filtres de la liste, lignes de fraîcheur), en complément de
  * fetchReport.spec.ts et fetchReport.metricsVersion.spec.ts. Le SQL n'est pas exécuté (pas de base) : on vérifie le
  * texte de la requête et les remplacements, comme le font les specs voisins. Les fragments eux-mêmes sont testés dans
  * buildReportFilters.spec.ts ; ici `buildReportFilters` est un double.
@@ -25,6 +16,16 @@ chai.use(sinonChai);
  *    révéler -> aucune ligne (FALSE dans la clause principale) ; avec un accès territorial, la clause de financement
  *    (`finance_*`) est aussi appliquée à la clause principale quand `dihalFinancing` est actif.
  */
+
+import chai from 'chai';
+import sinon from 'sinon';
+import sinonChai from 'sinon-chai';
+
+import { rewiremock } from '#test/rewiremock';
+
+const { expect } = chai;
+chai.use(sinonChai);
+
 const sandbox = sinon.createSandbox();
 const stubs = {
     sequelize: { query: sandbox.stub() },
@@ -47,7 +48,11 @@ const NOW = new Date(2026, 10, 26, 10, 0, 0, 0);
 
 const lastSql = (): string => stubs.sequelize.query.lastCall.args[0].replace(/\s+/g, ' ');
 const lastReplacements = (): Record<string, unknown> => stubs.sequelize.query.lastCall.args[1].replacements;
-// Clause WHERE de la requête principale (après la jointure des CTE)
+/**
+ * Extrait la clause WHERE de la requête principale (après la jointure des CTE).
+ *
+ * @returns La clause WHERE de la dernière requête exécutée
+ */
 const mainWhere = (): string => {
     const sql = lastSql();
     return sql.slice(sql.lastIndexOf('actions.started_at <='));

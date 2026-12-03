@@ -1,10 +1,5 @@
-import { expect } from 'chai';
-
-import applyIndicatorsFreshness from './applyIndicatorsFreshness';
-import { ActionHash } from './hashActions';
-
 /**
- * Contrat testé : `fetch/applyIndicatorsFreshness.ts`
+ * @file Contrat testé : `fetch/applyIndicatorsFreshness.ts`
  *
  *   export default function applyIndicatorsFreshness(hash: ActionHash, referenceDate: Date): void
  *
@@ -18,6 +13,12 @@ import { ActionHash } from './hashActions';
  * booléens `indicators_up_to_date_*` à false, même avec une mise à jour récente (exclusion de l'action entière).
  * Les calculs sont faits sur les vraies fonctions (pas de double), ce qui valide aussi le câblage.
  */
+
+import { expect } from 'chai';
+
+import applyIndicatorsFreshness from './applyIndicatorsFreshness';
+import { ActionHash } from './hashActions';
+
 const DAY = 86_400_000;
 const REFERENCE = new Date(2026, 5, 15, 12, 0, 0, 0);
 

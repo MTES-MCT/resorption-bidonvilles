@@ -1,16 +1,5 @@
-import chai from 'chai';
-import sinon from 'sinon';
-import sinonChai from 'sinon-chai';
-
-import { rewiremock } from '#test/rewiremock';
-import { ActionInput } from '#server/services/action/ActionInput.d';
-import { ActionMetricsRow } from '../fetch/fetchMetrics';
-
-const { expect } = chai;
-chai.use(sinonChai);
-
 /**
- * Contrat testé : `update/updateMetrics.ts`
+ * @file Contrat testé : `update/updateMetrics.ts`
  *
  *   export default function updateMetrics(actionId: number, authorId: number, data: ActionInput, transaction: Transaction): Promise<void>
  *   export function planMetricsUpdate(currentRows: ActionMetricsRow[], incoming: ActionInput['indicateurs']): MetricsUpdatePlan
@@ -24,6 +13,17 @@ chai.use(sinonChai);
  *   createMetricsVersion -> [moveMetricsToVersion si keptYears non vide] -> deleteMetricsOutsideVersion
  *   -> [insertMetrics si yearsToWrite non vide] -> deleteOrphanMetricsVersions.
  */
+
+import chai from 'chai';
+import sinon from 'sinon';
+import sinonChai from 'sinon-chai';
+
+import { rewiremock } from '#test/rewiremock';
+import { ActionInput } from '#server/services/action/ActionInput.d';
+import { ActionMetricsRow } from '../fetch/fetchMetrics';
+
+const { expect } = chai;
+chai.use(sinonChai);
 
 type Indicateurs = ActionInput['indicateurs'][string];
 

@@ -1,5 +1,5 @@
 import { ActionMetricsRow } from '../fetch/fetchMetrics';
-import { FreshnessRow } from './computeIndicatorsFreshness';
+import { FreshnessRow } from './Freshness';
 import { SCOLAIRE_KEYS, NON_SCOLAIRE_KEYS, hasAnyValue } from './indicatorKeys';
 
 /**

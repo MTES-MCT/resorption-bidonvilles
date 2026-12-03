@@ -7,7 +7,12 @@ import { ActionReportRow } from '#root/types/resources/Action.d';
 import buildReportFilters from './buildReportFilters';
 import { ReportFilters } from './ReportFilters.d';
 
-// Dans la requête principale, les départements et régions portent les alias d et r
+/**
+ * Adapte une clause de permission à la requête principale, où les départements et régions portent les alias d et r.
+ *
+ * @param clause Clause SQL écrite avec les noms de table `departements` et `regions`
+ * @returns La clause réécrite avec les alias `d` et `r`
+ */
 function toMainQueryAliases(clause: string): string {
     return clause.replaceAll('departements.code', 'd.code').replaceAll('regions.code', 'r.code');
 }

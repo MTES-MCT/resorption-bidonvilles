@@ -1,16 +1,5 @@
-import chai from 'chai';
-import sinon from 'sinon';
-import sinonChai from 'sinon-chai';
-
-import { rewiremock } from '#test/rewiremock';
-import { serialized as fakeUser } from '#test/utils/user';
-import ServiceError from '#server/errors/ServiceError';
-
-const { expect } = chai;
-chai.use(sinonChai);
-
 /**
- * Contrat testé : `services/action/exportActions.ts` (nouveau contrat « filtres de la liste + fraîcheur »).
+ * @file Contrat testé : `services/action/exportActions.ts` (nouveau contrat « filtres de la liste + fraîcheur »).
  *
  *   exportActions(user, year, filters: ReportFilters = {})
  *
@@ -28,6 +17,18 @@ chai.use(sinonChai);
  * Les deux modules de fraîcheur (`models/actionModel/_common/toFreshnessRow`, `computeActionFreshness`) sont des
  * doubles : leur logique est testée dans leurs propres specs.
  */
+
+import chai from 'chai';
+import sinon from 'sinon';
+import sinonChai from 'sinon-chai';
+
+import { rewiremock } from '#test/rewiremock';
+import { serialized as fakeUser } from '#test/utils/user';
+import ServiceError from '#server/errors/ServiceError';
+
+const { expect } = chai;
+chai.use(sinonChai);
+
 const sandbox = sinon.createSandbox();
 
 const stubs = {

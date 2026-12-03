@@ -1,11 +1,6 @@
-import computeIndicatorsFreshness, { FreshnessRow } from './computeIndicatorsFreshness';
+import computeIndicatorsFreshness from './computeIndicatorsFreshness';
 import isActiveInYear from './isActiveInYear';
-
-export type ActionFreshness = {
-    isActivePreviousYear: boolean,
-    isUpToDate90Days: boolean,
-    isUpToDate180Days: boolean,
-};
+import { ActionFreshness, FreshnessRow, IndicatorsFreshness } from './Freshness';
 
 /**
  * Règle « indicateurs à jour » d'une action, partagée par la liste et l'export Excel. Une action inactive en N-1
@@ -18,13 +13,9 @@ export default function computeActionFreshness(
     referenceDate: Date,
 ): ActionFreshness {
     const isActivePreviousYear = isActiveInYear(startedAt, endedAt, referenceDate.getFullYear() - 1);
-    const freshness = isActivePreviousYear
+    const freshness: IndicatorsFreshness = isActivePreviousYear
         ? computeIndicatorsFreshness(freshnessRows, referenceDate)
         : { isUpToDate90Days: false, isUpToDate180Days: false };
 
-    return {
-        isActivePreviousYear,
-        isUpToDate90Days: freshness.isUpToDate90Days,
-        isUpToDate180Days: freshness.isUpToDate180Days,
-    };
+    return { isActivePreviousYear, ...freshness };
 }

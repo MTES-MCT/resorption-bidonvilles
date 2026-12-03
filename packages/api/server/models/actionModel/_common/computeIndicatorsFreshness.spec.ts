@@ -1,9 +1,5 @@
-import { expect } from 'chai';
-
-import computeIndicatorsFreshness from './computeIndicatorsFreshness';
-
 /**
- * Contrat testé : `_common/computeIndicatorsFreshness.ts`
+ * @file Contrat testé : `_common/computeIndicatorsFreshness.ts`
  *
  *   type FreshnessRow = { year: number, indicators_updated_at: number | null, scolaire_updated_at: number | null }
  *   export default function computeIndicatorsFreshness(rows: FreshnessRow[], referenceDate: Date): { isUpToDate90Days: boolean, isUpToDate180Days: boolean }
@@ -15,6 +11,11 @@ import computeIndicatorsFreshness from './computeIndicatorsFreshness';
  * Les dates sont en ms ; `null` = nature sans valeur sur la ligne, ignorée.
  * Choix : une date postérieure à la date de référence (âge négatif) est considérée récente (âge <= S).
  */
+
+import { expect } from 'chai';
+
+import computeIndicatorsFreshness from './computeIndicatorsFreshness';
+
 const DAY = 86_400_000;
 const REFERENCE = new Date(2026, 5, 15, 12, 0, 0, 0);
 

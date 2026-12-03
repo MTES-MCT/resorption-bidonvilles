@@ -1,3 +1,12 @@
+/**
+ * @file Contrat testé : `create/insertMetrics.ts`
+ *
+ *   insertMetrics(actionId, authorId, data, transaction, versionId?: number | null)
+ *
+ * Sans versionId : requête strictement inchangée (création d'action), sans colonne fk_version.
+ * Avec versionId : la colonne fk_version est insérée, avec versionId pour chaque ligne.
+ */
+
 import chai from 'chai';
 import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
@@ -8,14 +17,6 @@ import { ActionInput } from '#server/services/action/ActionInput.d';
 const { expect } = chai;
 chai.use(sinonChai);
 
-/**
- * Contrat testé : `create/insertMetrics.ts`
- *
- *   insertMetrics(actionId, authorId, data, transaction, versionId?: number | null)
- *
- * Sans versionId : requête strictement inchangée (création d'action), sans colonne fk_version.
- * Avec versionId : la colonne fk_version est insérée, avec versionId pour chaque ligne.
- */
 const sandbox = sinon.createSandbox();
 const stubs = {
     sequelize: {
