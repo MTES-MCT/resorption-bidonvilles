@@ -2,7 +2,15 @@ import rewiremock, { addPlugin, overrideEntryPoint } from 'rewiremock/node';
 import { plugins } from 'rewiremock';
 
 overrideEntryPoint(module);
-rewiremock.passBy(name => name.slice(-2) === '.d' || /\/ServiceError\.?|\/moment\.?|server\/config\.ts/.test(name) || /fromMimeToExtension/.test(name) || /_common\/indicatorKeys/.test(name) || /fetchReport\/buildReportFilters/.test(name) || /server\/utils\/comment\//.test(name));
+const passByPatterns = [
+    /\/ServiceError\.?|\/moment\.?|server\/config\.ts/,
+    /fromMimeToExtension/,
+    /_common\/indicatorKeys/,
+    /fetchReport\/buildReportFilters/,
+    /server\/utils\/comment\//,
+];
+
+rewiremock.passBy(name => name.slice(-2) === '.d' || passByPatterns.some(pattern => pattern.test(name)));
 rewiremock.isolation({
     noAutoPassBy: true,
 });
