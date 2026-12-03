@@ -5,8 +5,8 @@ export function addComment(actionId, comment, attachments) {
     formData.append("content", JSON.stringify(comment));
 
     if (attachments?.length) {
-        for (let i = 0; i < attachments.length; i += 1) {
-            formData.append("attachments", attachments[i]);
+        for (const attachment of attachments) {
+            formData.append("attachments", attachment);
         }
     }
 
