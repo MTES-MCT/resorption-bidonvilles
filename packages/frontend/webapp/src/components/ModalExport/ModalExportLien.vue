@@ -2,31 +2,23 @@
     <DsfrButton
         v-if="isButton"
         :label="label"
-        icon="ri:file-excel-fill"
+        :icon="buttonIcon"
         :disabled="disabled || isLoading"
         @click="download"
     />
     <div v-else>
-        <button
-            type="button"
-            class="fr-link"
-            :class="{ 'fr-text-disabled--grey': isLoading }"
+        <!-- aria-disabled (et non disabled) : le bouton garde le focus clavier pendant le téléchargement. -->
+        <DsfrButton
+            :label="label"
+            :icon="buttonIcon"
+            tertiary
+            no-outline
             :aria-disabled="isLoading"
             @click="download"
-        >
-            <VIcon
-                name="ri:file-excel-fill"
-                class="fr-mr-1v"
-                aria-hidden="true"
-            />
-            {{ label }}
-        </button>
+        />
         <!-- <output> permanent (région live) : seul son contenu dépend de isLoading. -->
-        <output :class="{ 'fr-ml-1w': isLoading }">
-            <template v-if="isLoading">
-                <Spinner aria-hidden="true" />
-                <span class="fr-sr-only">Téléchargement en cours</span>
-            </template>
+        <output class="fr-sr-only">
+            <template v-if="isLoading">Téléchargement en cours</template>
         </output>
     </div>
 </template>
@@ -36,7 +28,6 @@ import { toRefs, ref, computed } from "vue";
 import { useNotificationStore } from "@/stores/notification.store";
 import downloadCsv from "@/utils/downloadCsv";
 import downloadBlob from "@/utils/downloadBlob";
-import { Spinner } from "@resorptionbidonvilles/ui";
 import formatDate from "@common/utils/formatDate";
 
 const props = defineProps({
@@ -119,5 +110,11 @@ async function download() {
 
 const isButton = computed(function computeIsButton() {
     return shape.value === "button";
+});
+
+const buttonIcon = computed(function computeButtonIcon() {
+    return isLoading.value
+        ? { name: "ri:loader-4-line", animation: "spin" }
+        : "ri:file-excel-fill";
 });
 </script>

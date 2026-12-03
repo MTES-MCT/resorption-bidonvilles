@@ -12,19 +12,16 @@
                 <p>{{ introText }}</p>
                 <ul class="fr-raw-list fr-mt-3v">
                     <li v-if="hasActionsExport">
-                        <button
+                        <DsfrButton
                             :id="CHOOSE_YEAR_LINK_ID"
                             type="button"
-                            class="fr-link"
+                            icon="ri:file-excel-fill"
+                            tertiary
+                            no-outline
                             @click.stop="toggleActionsExportIsSelected"
                         >
-                            <VIcon
-                                name="ri:file-excel-fill"
-                                class="fr-mr-1v"
-                                aria-hidden="true"
-                            />
                             Choisir l'année et exporter les actions
-                        </button>
+                        </DsfrButton>
                     </li>
                     <li
                         v-for="exportItem in linksForBody"
