@@ -1,3 +1,13 @@
+/**
+ * @file Contrat testé : `fetch/fetchMetrics.ts` (correctif « version des indicateurs »).
+ *
+ *  - jointure LEFT JOIN action_metrics_versions sur action_metrics.fk_version ;
+ *  - le rang (RANK, PARTITION BY fk_action) est calculé sur la clé de version partagée `_common/metricsVersionKey`
+ *    (la table action_metrics n'est pas aliasée : premier argument = 'action_metrics') ;
+ *  - nouvelle colonne `version_at` = COALESCE(version.version_at, action_metrics.created_at), NON tronquée ;
+ *  - created_at est toujours sélectionné.
+ */
+
 import chai from 'chai';
 import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
@@ -7,15 +17,6 @@ import { rewiremock } from '#test/rewiremock';
 const { expect } = chai;
 chai.use(sinonChai);
 
-/**
- * Contrat testé : `fetch/fetchMetrics.ts` (correctif « version des indicateurs »).
- *
- *  - jointure LEFT JOIN action_metrics_versions sur action_metrics.fk_version ;
- *  - le rang (RANK, PARTITION BY fk_action) est calculé sur la clé de version partagée `_common/metricsVersionKey`
- *    (la table action_metrics n'est pas aliasée : premier argument = 'action_metrics') ;
- *  - nouvelle colonne `version_at` = COALESCE(version.version_at, action_metrics.created_at), NON tronquée ;
- *  - created_at est toujours sélectionné.
- */
 const sandbox = sinon.createSandbox();
 const stubs = {
     sequelize: {

@@ -1,3 +1,14 @@
+/**
+ * @file Contrat testé : `fetchReport/fetchReport.ts` (correctif « version des indicateurs »), en complément de fetchReport.spec.ts.
+ *
+ * Les 3 requêtes sur action_metrics (CTE `metrics`, `metrics_last_update`, `scolarmetrics`) utilisent la clé de version
+ * partagée `_common/metricsVersionKey` (table non aliasée : premier argument = 'action_metrics') avec un
+ * LEFT JOIN action_metrics_versions chacune :
+ *  - metrics          : RANK ... ORDER BY <clé> DESC ;
+ *  - scolarmetrics    : RANK ... ORDER BY action_metrics.date DESC, <clé> DESC ;
+ *  - metrics_last_update : MAX(<clé>).
+ */
+
 import chai from 'chai';
 import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
@@ -7,16 +18,6 @@ import { rewiremock } from '#test/rewiremock';
 const { expect } = chai;
 chai.use(sinonChai);
 
-/**
- * Contrat testé : `fetchReport/fetchReport.ts` (correctif « version des indicateurs »), en complément de fetchReport.spec.ts.
- *
- * Les 3 requêtes sur action_metrics (CTE `metrics`, `metrics_last_update`, `scolarmetrics`) utilisent la clé de version
- * partagée `_common/metricsVersionKey` (table non aliasée : premier argument = 'action_metrics') avec un
- * LEFT JOIN action_metrics_versions chacune :
- *  - metrics          : RANK ... ORDER BY <clé> DESC ;
- *  - scolarmetrics    : RANK ... ORDER BY action_metrics.date DESC, <clé> DESC ;
- *  - metrics_last_update : MAX(<clé>).
- */
 const sandbox = sinon.createSandbox();
 const stubs = {
     sequelize: {
