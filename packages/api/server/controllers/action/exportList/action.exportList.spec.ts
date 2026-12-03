@@ -114,22 +114,22 @@ describe('controllers/action/exportList()', () => {
 
     describe('erreurs du service', () => {
         const cases = [
-            { code: 'no_action_to_export', status: 404, message: 'Aucune action ne correspond aux filtres de la liste : il n\'y a rien à exporter.' },
-            { code: 'fetch_failed', status: 400, message: 'Une lecture en base de données a échoué' },
-            { code: 'permission_denied', status: 403, message: 'Accès refusé' },
-            { code: 'write_failed', status: 500, message: 'Une écriture en base de données a échoué' },
-            { code: 'export_failed', status: 500, message: 'Une erreur est survenue lors de la génération du fichier d\'export' },
+            { serviceCode: 'no_action_to_export', httpStatus: 404, message: 'Aucune action ne correspond aux filtres de la liste : il n\'y a rien à exporter.' },
+            { serviceCode: 'fetch_failed', httpStatus: 400, message: 'Une lecture en base de données a échoué' },
+            { serviceCode: 'permission_denied', httpStatus: 403, message: 'Accès refusé' },
+            { serviceCode: 'write_failed', httpStatus: 500, message: 'Une écriture en base de données a échoué' },
+            { serviceCode: 'export_failed', httpStatus: 500, message: 'Une erreur est survenue lors de la génération du fichier d\'export' },
         ];
 
-        cases.forEach(({ code, status, message }) => {
-            describe(`code ${code}`, () => {
+        cases.forEach(({ serviceCode, httpStatus, message }) => {
+            describe(`code ${serviceCode}`, () => {
                 let res;
                 let next;
                 let nativeError;
 
                 beforeEach(async () => {
                     nativeError = new Error('boom');
-                    stubs.exportActions.rejects(new ServiceError(code, nativeError));
+                    stubs.exportActions.rejects(new ServiceError(serviceCode, nativeError));
                     res = mockRes();
                     next = sinon.stub();
 
@@ -140,8 +140,8 @@ describe('controllers/action/exportList()', () => {
                     );
                 });
 
-                it(`répond une ${status} avec le message associé, une seule fois`, () => {
-                    expect(res.status).to.have.been.calledOnceWith(status);
+                it(`répond une ${httpStatus} avec le message associé, une seule fois`, () => {
+                    expect(res.status).to.have.been.calledOnceWith(httpStatus);
                     expect(res.send).to.have.been.calledOnceWith({ user_message: message });
                     expect(res.end).to.not.have.been.called;
                 });
