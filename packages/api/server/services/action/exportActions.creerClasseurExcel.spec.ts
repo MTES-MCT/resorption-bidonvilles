@@ -316,7 +316,7 @@ describe('services/action/exportActions.creerClasseurExcel()', () => {
         expect(texts.length).to.be.greaterThan(0);
         texts.forEach((text) => {
             expect(text).to.equal(
-                `50% des actions actives en ${previousYear}, financées par la DIHAL ont des indicateurs mis à jour depuis moins de 3 mois (1 actions sur 2 actives en ${previousYear})`,
+                `50% des actions actives en ${previousYear}, financées par la DIHAL ont des indicateurs mis à jour depuis moins de 3 mois (1 action sur 2 actives en ${previousYear})`,
             );
         });
     });
@@ -337,7 +337,7 @@ describe('services/action/exportActions.creerClasseurExcel()', () => {
         await exportActions(rows, previousYear);
 
         expect(dihalHeaderTexts()[0]).to.equal(
-            `33.3% des actions actives en ${previousYear}, financées par la DIHAL ont des indicateurs mis à jour depuis moins de 3 mois (1 actions sur 3 actives en ${previousYear})`,
+            `33.3% des actions actives en ${previousYear}, financées par la DIHAL ont des indicateurs mis à jour depuis moins de 3 mois (1 action sur 3 actives en ${previousYear})`,
         );
     });
 
@@ -351,7 +351,7 @@ describe('services/action/exportActions.creerClasseurExcel()', () => {
         await exportActions(rows, previousYear);
 
         expect(dihalHeaderTexts()[0]).to.include(`100% des actions actives en ${previousYear}`);
-        expect(dihalHeaderTexts()[0]).to.include('(1 actions sur 1 actives en');
+        expect(dihalHeaderTexts()[0]).to.include('(1 action sur 1 active en');
     });
 
     it('n\'écrit pas la ligne quand le dénominateur est 0', async () => {
@@ -410,9 +410,9 @@ describe('services/action/exportActions.creerClasseurExcel()', () => {
         await exportActions(rows, previousYear);
 
         const texts = dihalHeaderTexts();
-        expect(texts.some(text => text.includes('(1 actions sur 2 actives'))).to.equal(true); // onglet « Tous »
-        expect(texts.some(text => text.includes('100%') && text.includes('(1 actions sur 1 actives'))).to.equal(true); // 78
-        expect(texts.some(text => text.includes('0%') && !text.includes('100%') && text.includes('(0 actions sur 1 actives'))).to.equal(true); // 75
+        expect(texts.some(text => text.includes('(1 action sur 2 actives'))).to.equal(true); // onglet « Tous »
+        expect(texts.some(text => text.includes('100%') && text.includes('(1 action sur 1 active'))).to.equal(true); // 78
+        expect(texts.some(text => text.includes('0%') && !text.includes('100%') && text.includes('(0 action sur 1 active'))).to.equal(true); // 75
     });
 
     // ── En-tête : date de référence unique (`now` transmis par le service) ─────────────────────────

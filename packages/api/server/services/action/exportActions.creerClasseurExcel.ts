@@ -195,6 +195,17 @@ function setSectionTitles(sections: SectionTitle[], worksheet: ExcelJS.Worksheet
     });
 }
 
+/**
+ * Formate « N action(s) sur M active(s) » avec les accords du français : 0 et 1 restent au singulier.
+ *
+ * @param updated Nombre d'actions concernées (numérateur)
+ * @param total Nombre d'actions actives (dénominateur)
+ * @returns Le texte accordé, par exemple « 1 action sur 2 actives »
+ */
+function formatActionsCount(updated: number, total: number): string {
+    return `${updated} action${updated > 1 ? 's' : ''} sur ${total} active${total > 1 ? 's' : ''}`;
+}
+
 const setDepartementHeader = (worksheet: ExcelJS.Worksheet, departement: DepartementObject, year: number, now: Date): void => {
     const startingCol: string = departement.departement === 'Tous' ? 'A' : 'D';
     const previousYear: number = now.getFullYear() - 1;
@@ -236,7 +247,7 @@ const setDepartementHeader = (worksheet: ExcelJS.Worksheet, departement: Departe
             const percentage = Math.round((actionsDihalAJour / actionsDihalActives.length) * 1000) / 10;
             headerDatas.push({
                 cell: `${startingCol}5`,
-                value: `${percentage}% des actions actives en ${previousYear}, financées par la DIHAL ont des indicateurs mis à jour depuis moins de 3 mois (${actionsDihalAJour} actions sur ${actionsDihalActives.length} actives en ${previousYear})`,
+                value: `${percentage}% des actions actives en ${previousYear}, financées par la DIHAL ont des indicateurs mis à jour depuis moins de 3 mois (${formatActionsCount(actionsDihalAJour, actionsDihalActives.length)} en ${previousYear})`,
                 fontSpecific: {
                     size: 10,
                 },
