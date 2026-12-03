@@ -76,12 +76,14 @@ function buildActionItem(override: Partial<ActionItemExtended> = {}): ActionItem
 type ActionReportRowExtended = ActionReportRow & { operator_name: string | null; project_name: string };
 
 function buildActionReportRow(override: Partial<ActionReportRowExtended> = {}): ActionReportRowExtended {
-    const base: unknown = {
+    return {
         departement_code: '78',
+        started_on: '2024-01-01',
+        ended_on: null,
+        has_dihal_financing: false,
         ...buildActionItem(),
         ...override,
     };
-    return base as ActionReportRowExtended;
 }
 
 // ─── Fake ExcelJS ─────────────────────────────────────────────────────────────
@@ -266,15 +268,7 @@ describe('services/action/exportActions.creerClasseurExcel()', () => {
     // ── Test 6 : compteur DIHAL de l'en-tête (règle de fraîcheur partagée avec la liste) ─────────────
     // Le compteur n'utilise plus finance_dedie, metrics_updated_at ni les valeurs d'indicateurs : il s'appuie sur
     // has_dihal_financing, is_active_previous_year et indicators_up_to_date_90d calculés par le service.
-    type FreshnessFields = {
-        has_dihal_financing?: boolean | null,
-        is_active_previous_year?: boolean,
-        indicators_up_to_date_90d?: boolean,
-        indicators_up_to_date_180d?: boolean,
-    };
-    const buildFreshRow = (override: Partial<ActionReportRowExtended> & FreshnessFields = {}): ActionReportRowExtended => buildActionReportRow(
-        override as Partial<ActionReportRowExtended>,
-    );
+    const buildFreshRow = (override: Partial<ActionReportRowExtended> = {}): ActionReportRowExtended => buildActionReportRow(override);
     const previousYear = new Date().getFullYear() - 1;
     const dihalHeaderTexts = () => writtenCellValues.filter(
         (value): value is string => typeof value === 'string' && value.includes('financées par la DIHAL'),
