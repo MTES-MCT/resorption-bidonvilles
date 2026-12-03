@@ -78,9 +78,12 @@ const headerButtons = computed(function computeHeaderButtons() {
     return buttons;
 });
 
-// Paramètres de l'export des actions d'après l'état courant de la liste.
-// `null` quand l'export est impossible (onglet « Ma structure » sans structure) :
-// cas normalement inatteignable, `downloadActions` le refuse par sécurité.
+/**
+ * Construit les paramètres de l'export des actions d'après l'état courant de la liste.
+ *
+ * @returns {Object|null} Les paramètres, ou `null` quand l'export est impossible (onglet « Ma structure » sans
+ * structure) : cas normalement inatteignable, `downloadActions` le refuse par sécurité
+ */
 function getActionsExportParams() {
     return buildActionsExportParams({
         status: actionsStore.filters.status,

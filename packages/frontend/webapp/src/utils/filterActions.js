@@ -1,5 +1,10 @@
-// Échappe les caractères spéciaux d'expression régulière pour que la saisie
-// de l'utilisateur soit traitée comme du texte littéral.
+/**
+ * Échappe les caractères spéciaux d'expression régulière pour que la saisie de l'utilisateur soit traitée comme du
+ * texte littéral.
+ *
+ * @param {string} text Saisie de l'utilisateur
+ * @returns {string} Le texte échappé
+ */
 function escapeRegExp(text) {
     return text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
