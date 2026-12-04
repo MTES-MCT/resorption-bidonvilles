@@ -7,11 +7,11 @@
             <div class="flex h-6 w-full items-center justify-center px-2">
                 <slot name="evolution" />
             </div>
-            <p
+            <div
                 class="flex min-h-0 w-full flex-1 items-center justify-center text-center text-lg"
             >
                 <slot name="figure" />
-            </p>
+            </div>
         </div>
     </div>
 </template>
