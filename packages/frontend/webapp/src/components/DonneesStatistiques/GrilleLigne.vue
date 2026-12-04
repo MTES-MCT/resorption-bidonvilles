@@ -19,11 +19,8 @@
                 "
             ></span>
             <div
-                class="grid text-right"
+                class="grid grid-template text-right"
                 :class="[
-                    variant === 'primary'
-                        ? 'grid-template'
-                        : `grid-template-${variant}`,
                     variant === 'secondary'
                         ? '[&>*:first-child]:pl-4 [&>*:last-child]:pr-4'
                         : '',
