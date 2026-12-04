@@ -3,20 +3,34 @@
         <component
             :is="linkTo ? 'router-link' : 'article'"
             v-bind="linkTo ? { to: linkTo } : {}"
-            class="grille-row cursor-pointer block py-2 bg-white"
-            :class="{
-                'grille-row--secondary': variant === 'secondary',
-                'grille-row--tertiary': variant === 'tertiary',
-            }"
+            class="group relative rounded cursor-pointer block py-2 bg-white"
             @click="toggle"
         >
+            <!-- Bordure décorative : inset à gauche/droite sans décaler le contenu -->
+            <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-y-0 rounded border border-[color:var(--border-default-grey)] group-hover:border-[color:var(--border-active-blue-france)]"
+                :class="
+                    variant === 'secondary'
+                        ? 'left-4 right-4'
+                        : variant === 'tertiary'
+                        ? 'left-8 right-8'
+                        : 'left-0 right-0'
+                "
+            ></span>
             <div
                 class="grid text-right"
-                :class="
+                :class="[
                     variant === 'primary'
                         ? 'grid-template'
-                        : `grid-template-${variant}`
-                "
+                        : `grid-template-${variant}`,
+                    variant === 'secondary'
+                        ? '[&>*:first-child]:pl-4 [&>*:last-child]:pr-4'
+                        : '',
+                    variant === 'tertiary'
+                        ? '[&>*:first-child]:pl-8 [&>*:last-child]:pr-8'
+                        : '',
+                ]"
             >
                 <GrilleCelluleHeader
                     :separator="false"
@@ -45,23 +59,31 @@
                             :class="townsWithWaterEvolutionColor"
                         >
                             <Icon
-                                :class="townsWithWaterEvolutionIconRotation"
+                                :class="[
+                                    townsWithWaterEvolutionIconRotation,
+                                    'fr-mr-1v',
+                                ]"
                                 icon="arrow-alt-circle-right"
                             />
-                            &nbsp;
                             {{ townsWithWaterEvolutionWording }}
                         </div>
                     </template>
                     <template v-slot:figure>
                         <div class="text-center">
                             <div>
+                                <span class="fr-sr-only"
+                                    >Sites avec accès à l'eau :</span
+                                >
                                 {{ formatStat(townsWithWaterTo) }}
-                                ({{ townsWithWaterPercentage }}%)
+                                ({{ townsWithWaterPercentage }}&nbsp;%)
                             </div>
                             <span class="block">
+                                <span class="fr-sr-only"
+                                    >Habitants couverts :</span
+                                >
                                 <Icon icon="user" class="mr-1" />
                                 {{ formatStat(personsWithWaterTo) }}
-                                ({{ personsWithWaterPercentage }}%)
+                                ({{ personsWithWaterPercentage }}&nbsp;%)
                             </span>
                         </div>
                     </template>
@@ -73,10 +95,12 @@
                             :class="populationEvolutionColor"
                         >
                             <Icon
-                                :class="populationEvolutionIconRotation"
+                                :class="[
+                                    populationEvolutionIconRotation,
+                                    'fr-mr-1v',
+                                ]"
                                 icon="arrow-alt-circle-right"
                             />
-                            &nbsp;
                             {{ populationEvolutionWording }}
                         </div>
                     </template>
@@ -91,10 +115,9 @@
                             :class="townEvolutionColor"
                         >
                             <Icon
-                                :class="townEvolutionIconRotation"
+                                :class="[townEvolutionIconRotation, 'fr-mr-1v']"
                                 icon="arrow-alt-circle-right"
                             />
-                            &nbsp;
                             {{ townEvolutionWording }}
                         </div>
                     </template>
@@ -198,7 +221,7 @@ const populationEvolutionWording = computed(() => {
 
     return `${populationEvolution.value >= 0 ? "+" : "-"}${Math.abs(
         populationEvolution.value
-    )}%`;
+    )}\u00A0%`;
 });
 
 const populationEvolutionColor = computed(() => {
@@ -256,7 +279,7 @@ const townsWithWaterEvolutionWording = computed(() => {
 
     return `${townsWithWaterEvolution.value >= 0 ? "+" : "-"}${Math.abs(
         townsWithWaterEvolution.value
-    )}%`;
+    )}\u00A0%`;
 });
 
 const townsWithWaterEvolutionColor = computed(() => {
@@ -304,7 +327,7 @@ const townEvolutionWording = computed(() => {
 
     return `${townEvolution.value >= 0 ? "+" : "-"}${Math.abs(
         townEvolution.value
-    )}%`;
+    )}\u00A0%`;
 });
 
 const townEvolutionColor = computed(() => {
@@ -329,57 +352,6 @@ const townEvolutionIconRotation = computed(() => {
 </script>
 
 <style scoped>
-.grille-row {
-    position: relative;
-    border-radius: 0.25rem;
-}
-
-.grille-row .grid > * {
-    box-sizing: border-box;
-}
-
-.grille-row::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    border: 1px solid #d6d6d6;
-    border-radius: 0.25rem;
-    pointer-events: none;
-}
-
-.grille-row:hover::before {
-    border-color: #000091;
-}
-
-.grille-row--secondary::before {
-    left: 1rem;
-    right: 1rem;
-}
-
-.grille-row--secondary .grid > :first-child {
-    padding-left: 1rem;
-}
-
-.grille-row--secondary .grid > :last-child {
-    padding-right: 1rem;
-}
-
-.grille-row--tertiary::before {
-    left: 2rem;
-    right: 2rem;
-}
-
-.grille-row--tertiary .grid > :first-child {
-    padding-left: 2rem;
-}
-
-.grille-row--tertiary .grid > :last-child {
-    padding-right: 2rem;
-}
-
 .down {
     transform: rotate(45deg);
 }
