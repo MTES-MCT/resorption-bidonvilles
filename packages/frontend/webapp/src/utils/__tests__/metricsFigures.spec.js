@@ -80,6 +80,18 @@ describe("metricsFigures", () => {
             expect(computeEvolution(-4, 10)).toBeNull();
         });
 
+        it("retourne null quand from est undefined", () => {
+            expect(computeEvolution(undefined, 10)).toBeNull();
+        });
+
+        it("retourne null quand from est null", () => {
+            expect(computeEvolution(null, 10)).toBeNull();
+        });
+
+        it("retourne null quand from est NaN", () => {
+            expect(computeEvolution(Number.NaN, 10)).toBeNull();
+        });
+
         it("arrondit le résultat à l'entier le plus proche", () => {
             expect(computeEvolution(3, 4)).toBe(33);
             expect(computeEvolution(3, 5)).toBe(67);

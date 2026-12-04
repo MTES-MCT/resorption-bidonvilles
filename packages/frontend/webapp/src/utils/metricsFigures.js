@@ -26,11 +26,12 @@ export function computePercentage(part, total) {
 
 /**
  * Évolution en pourcentage (arrondi) entre `from` et `to`.
- * Retourne null si `from` est négatif ou nul : l'évolution n'est pas
- * calculable (division par zéro), l'affichage montre alors "-".
+ * Retourne null si `from` n'est pas un nombre strictement positif (nul,
+ * négatif, null, undefined ou NaN) : l'évolution n'est pas calculable,
+ * l'affichage montre alors "-".
  */
 export function computeEvolution(from, to) {
-    if (from <= 0) {
+    if (!(from > 0)) {
         return null;
     }
 

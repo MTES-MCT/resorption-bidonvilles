@@ -44,6 +44,17 @@ describe("useEvolution()", () => {
             expect(wording.value).toBe("-");
         });
 
+        it("retourne null, '-', bg-G200 et pas de rotation quand from est undefined", () => {
+            const { evolution, wording, color, iconRotation } = useEvolution(
+                undefined,
+                10
+            );
+            expect(evolution.value).toBeNull();
+            expect(wording.value).toBe("-");
+            expect(color.value).toBe(GREY);
+            expect(iconRotation.value).toBe("");
+        });
+
         it("accepte des refs et des getters", () => {
             const from = ref(200);
             const { evolution } = useEvolution(from, () => 300);
