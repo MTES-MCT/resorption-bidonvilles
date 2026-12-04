@@ -149,11 +149,8 @@
 import { computed, toRefs } from "vue";
 import { useMetricsStore } from "@/stores/metrics.store";
 import formatStat from "@common/utils/formatStat";
-import {
-    readFigure,
-    computePercentage,
-    computeEvolution,
-} from "@/utils/metricsFigures";
+import { readFigure, computePercentage } from "@/utils/metricsFigures";
+import { useEvolution } from "@/composables/useEvolution";
 
 import GrilleCelluleHeader from "./GrilleCelluleHeader.vue";
 import GrilleCelluleEvolution from "./GrilleCelluleEvolution.vue";
@@ -198,49 +195,6 @@ function toggle() {
     metricsStore.collapsedStatuses[`${level}-${uid}`] = !collapsed.value;
 }
 
-// on setup l'affichage des variations de population
-const populationEvolution = computed(() => {
-    if (metrics.value.metrics.number_of_persons.from === 0) {
-        return null;
-    }
-    return Math.round(
-        ((metrics.value.metrics.number_of_persons.to -
-            metrics.value.metrics.number_of_persons.from) *
-            100) /
-            metrics.value.metrics.number_of_persons.from
-    );
-});
-
-const populationEvolutionWording = computed(() => {
-    if (populationEvolution.value === null) {
-        return "-";
-    }
-
-    return `${populationEvolution.value >= 0 ? "+" : "-"}${Math.abs(
-        populationEvolution.value
-    )}\u00A0%`;
-});
-
-const populationEvolutionColor = computed(() => {
-    if (populationEvolution.value === null || populationEvolution.value === 0) {
-        return "bg-G200";
-    } else if (populationEvolution.value > 0) {
-        return "bg-red200 text-red700";
-    } else {
-        return "bg-green200 text-green700";
-    }
-});
-
-const populationEvolutionIconRotation = computed(() => {
-    if (populationEvolution.value === null || populationEvolution.value === 0) {
-        return "";
-    } else if (populationEvolution.value > 0) {
-        return "up";
-    } else {
-        return "down";
-    }
-});
-
 const townsWithWaterTo = computed(() =>
     readFigure(metrics.value.metrics.number_of_towns_with_water, "to")
 );
@@ -265,87 +219,30 @@ const personsWithWaterPercentage = computed(() =>
     )
 );
 
-const townsWithWaterEvolution = computed(() =>
-    computeEvolution(townsWithWaterFrom.value, townsWithWaterTo.value)
+// on setup l'affichage des variations de population, de sites et de sites avec eau
+const {
+    wording: populationEvolutionWording,
+    color: populationEvolutionColor,
+    iconRotation: populationEvolutionIconRotation,
+} = useEvolution(
+    () => metrics.value.metrics.number_of_persons.from,
+    () => metrics.value.metrics.number_of_persons.to
 );
 
-const townsWithWaterEvolutionWording = computed(() => {
-    if (townsWithWaterEvolution.value === null) {
-        return "-";
-    }
+const {
+    wording: townEvolutionWording,
+    color: townEvolutionColor,
+    iconRotation: townEvolutionIconRotation,
+} = useEvolution(
+    () => metrics.value.metrics.number_of_towns.from,
+    () => metrics.value.metrics.number_of_towns.to
+);
 
-    return `${townsWithWaterEvolution.value >= 0 ? "+" : "-"}${Math.abs(
-        townsWithWaterEvolution.value
-    )}\u00A0%`;
-});
-
-const townsWithWaterEvolutionColor = computed(() => {
-    if (
-        townsWithWaterEvolution.value === null ||
-        townsWithWaterEvolution.value === 0
-    ) {
-        return "bg-G200";
-    }
-
-    return townsWithWaterEvolution.value > 0
-        ? "bg-red200 text-red700"
-        : "bg-green200 text-green700";
-});
-
-const townsWithWaterEvolutionIconRotation = computed(() => {
-    if (
-        townsWithWaterEvolution.value === null ||
-        townsWithWaterEvolution.value === 0
-    ) {
-        return "";
-    }
-
-    return townsWithWaterEvolution.value > 0 ? "up" : "down";
-});
-
-// on setup l'affichage des variations de nombre de sites
-
-const townEvolution = computed(() => {
-    if (metrics.value.metrics.number_of_towns.from === 0) {
-        return null;
-    }
-    return Math.round(
-        ((metrics.value.metrics.number_of_towns.to -
-            metrics.value.metrics.number_of_towns.from) *
-            100) /
-            metrics.value.metrics.number_of_towns.from
-    );
-});
-
-const townEvolutionWording = computed(() => {
-    if (townEvolution.value === null) {
-        return "-";
-    }
-
-    return `${townEvolution.value >= 0 ? "+" : "-"}${Math.abs(
-        townEvolution.value
-    )}\u00A0%`;
-});
-
-const townEvolutionColor = computed(() => {
-    if (townEvolution.value === null || townEvolution.value === 0) {
-        return "bg-G200";
-    } else if (townEvolution.value > 0) {
-        return "bg-red200 text-red700";
-    } else {
-        return "bg-green200 text-green700";
-    }
-});
-
-const townEvolutionIconRotation = computed(() => {
-    if (townEvolution.value === null || townEvolution.value === 0) {
-        return "";
-    } else if (townEvolution.value > 0) {
-        return "up";
-    } else {
-        return "down";
-    }
-});
+const {
+    wording: townsWithWaterEvolutionWording,
+    color: townsWithWaterEvolutionColor,
+    iconRotation: townsWithWaterEvolutionIconRotation,
+} = useEvolution(townsWithWaterFrom, townsWithWaterTo);
 </script>
 
 <style scoped>
