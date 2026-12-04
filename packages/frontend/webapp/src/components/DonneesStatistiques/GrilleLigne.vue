@@ -129,6 +129,11 @@
 import { computed, toRefs } from "vue";
 import { useMetricsStore } from "@/stores/metrics.store";
 import formatStat from "@common/utils/formatStat";
+import {
+    readFigure,
+    computePercentage,
+    computeEvolution,
+} from "@/utils/metricsFigures";
 
 import GrilleCelluleHeader from "./GrilleCelluleHeader.vue";
 import GrilleCelluleEvolution from "./GrilleCelluleEvolution.vue";
@@ -216,52 +221,33 @@ const populationEvolutionIconRotation = computed(() => {
     }
 });
 
-function readWaterMetric(metric, period) {
-    if (typeof metric === "number") {
-        return period === "to" ? metric : 0;
-    }
-
-    const value = metric?.[period];
-    return typeof value === "number" ? value : 0;
-}
-
 const townsWithWaterTo = computed(() =>
-    readWaterMetric(metrics.value.metrics.number_of_towns_with_water, "to")
+    readFigure(metrics.value.metrics.number_of_towns_with_water, "to")
 );
 const townsWithWaterFrom = computed(() =>
-    readWaterMetric(metrics.value.metrics.number_of_towns_with_water, "from")
+    readFigure(metrics.value.metrics.number_of_towns_with_water, "from")
 );
 const personsWithWaterTo = computed(() =>
-    readWaterMetric(metrics.value.metrics.number_of_persons_with_water, "to")
+    readFigure(metrics.value.metrics.number_of_persons_with_water, "to")
 );
 
-const townsWithWaterPercentage = computed(() => {
-    const townsCount = metrics.value.metrics.number_of_towns.to;
-    if (!townsCount) {
-        return 0;
-    }
+const townsWithWaterPercentage = computed(() =>
+    computePercentage(
+        townsWithWaterTo.value,
+        metrics.value.metrics.number_of_towns.to
+    )
+);
 
-    return Math.round((townsWithWaterTo.value * 100) / townsCount);
-});
+const personsWithWaterPercentage = computed(() =>
+    computePercentage(
+        personsWithWaterTo.value,
+        metrics.value.metrics.number_of_persons.to
+    )
+);
 
-const personsWithWaterPercentage = computed(() => {
-    const personsCount = metrics.value.metrics.number_of_persons.to;
-    if (!personsCount) {
-        return 0;
-    }
-
-    return Math.round((personsWithWaterTo.value * 100) / personsCount);
-});
-
-const townsWithWaterEvolution = computed(() => {
-    const from = townsWithWaterFrom.value;
-    if (from <= 0) {
-        return null;
-    }
-
-    const to = townsWithWaterTo.value;
-    return Math.round(((to - from) * 100) / from);
-});
+const townsWithWaterEvolution = computed(() =>
+    computeEvolution(townsWithWaterFrom.value, townsWithWaterTo.value)
+);
 
 const townsWithWaterEvolutionWording = computed(() => {
     if (townsWithWaterEvolution.value === null) {

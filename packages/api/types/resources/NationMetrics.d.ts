@@ -1,6 +1,6 @@
 type NationMetricFigures = {
-    number_of_towns_with_water: number,
-    number_of_persons_with_water: number,
+    number_of_towns_with_water: { from: number, to: number },
+    number_of_persons_with_water: { from: number, to: number },
     number_of_persons: { from: number, to: number },
     number_of_persons_european_10_and_over: { from: number, to: number },
     number_of_towns: { from: number, to: number },
