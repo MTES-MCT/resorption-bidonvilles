@@ -62,6 +62,11 @@
                                 ]"
                                 icon="arrow-alt-circle-right"
                             />
+                            <span
+                                v-if="townsWithWaterEvolutionSrLabel"
+                                class="fr-sr-only"
+                                >{{ townsWithWaterEvolutionSrLabel }} :</span
+                            >
                             {{ townsWithWaterEvolutionWording }}
                         </div>
                     </template>
@@ -242,7 +247,14 @@ const {
     wording: townsWithWaterEvolutionWording,
     color: townsWithWaterEvolutionColor,
     iconRotation: townsWithWaterEvolutionIconRotation,
-} = useEvolution(townsWithWaterFrom, townsWithWaterTo);
+    srLabel: townsWithWaterEvolutionSrLabel,
+} = useEvolution(townsWithWaterFrom, townsWithWaterTo, {
+    higherIsBetter: true,
+    srLabels: {
+        up: "Amélioration de l'accès à l'eau",
+        down: "Dégradation de l'accès à l'eau",
+    },
+});
 </script>
 
 <style scoped>
