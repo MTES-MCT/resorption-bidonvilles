@@ -1,10 +1,10 @@
 <template>
-    <div class="min-h-[76px] font-bold text-sm">
+    <div class="min-h-[4.75rem] font-bold text-sm">
         <div
             class="flex h-full w-full flex-col"
             :class="separator ? 'border-r' : ''"
         >
-            <div class="flex h-6 w-full items-center justify-center px-2">
+            <div class="flex min-h-6 w-full items-center justify-center px-2">
                 <slot name="evolution" />
             </div>
             <div

@@ -52,7 +52,7 @@
                 <GrilleCelluleEvolution>
                     <template v-slot:evolution>
                         <div
-                            class="flex h-6 w-full items-center justify-center"
+                            class="flex min-h-6 w-full items-center justify-center"
                             :class="townsWithWaterEvolutionColor"
                         >
                             <Icon
@@ -88,7 +88,7 @@
                 <GrilleCelluleEvolution>
                     <template v-slot:evolution>
                         <div
-                            class="flex h-6 w-full items-center justify-center"
+                            class="flex min-h-6 w-full items-center justify-center"
                             :class="populationEvolutionColor"
                         >
                             <Icon
@@ -108,7 +108,7 @@
                 <GrilleCelluleEvolution :separator="false">
                     <template v-slot:evolution>
                         <div
-                            class="flex h-6 w-full items-center justify-center"
+                            class="flex min-h-6 w-full items-center justify-center"
                             :class="townEvolutionColor"
                         >
                             <Icon
