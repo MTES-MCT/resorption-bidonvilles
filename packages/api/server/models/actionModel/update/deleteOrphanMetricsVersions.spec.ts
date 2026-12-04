@@ -1,3 +1,12 @@
+/**
+ * @file Contrat testé : `update/deleteOrphanMetricsVersions.ts`
+ *
+ *   export default function deleteOrphanMetricsVersions(actionId: number, transaction: Transaction): Promise<unknown>
+ *
+ * DELETE FROM action_metrics_versions WHERE fk_action = :actionId AND NOT EXISTS/NOT IN (lignes d'action_metrics rattachées).
+ * replacements { actionId }.
+ */
+
 import chai from 'chai';
 import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
@@ -7,14 +16,6 @@ import { rewiremock } from '#test/rewiremock';
 const { expect } = chai;
 chai.use(sinonChai);
 
-/**
- * Contrat testé : `update/deleteOrphanMetricsVersions.ts`
- *
- *   export default function deleteOrphanMetricsVersions(actionId: number, transaction: Transaction): Promise<unknown>
- *
- * DELETE FROM action_metrics_versions WHERE fk_action = :actionId AND NOT EXISTS/NOT IN (lignes d'action_metrics rattachées).
- * replacements { actionId }.
- */
 const sandbox = sinon.createSandbox();
 const stubs = {
     sequelize: {

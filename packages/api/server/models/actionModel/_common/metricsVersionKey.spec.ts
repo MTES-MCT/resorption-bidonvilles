@@ -1,9 +1,5 @@
-import { expect } from 'chai';
-
-import metricsVersionKey from './metricsVersionKey';
-
 /**
- * Contrat testé : `_common/metricsVersionKey.ts`
+ * @file Contrat testé : `_common/metricsVersionKey.ts`
  *
  *   export default function metricsVersionKey(metricsAlias: string, versionAlias: string): string
  *
@@ -11,6 +7,11 @@ import metricsVersionKey from './metricsVersionKey';
  * d'action_metrics : la date de la version si la ligne est rattachée à une version, sinon son created_at,
  * tronquée à la seconde.
  */
+
+import { expect } from 'chai';
+
+import metricsVersionKey from './metricsVersionKey';
+
 function normalize(sql: string): string {
     return sql.replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim();
 }

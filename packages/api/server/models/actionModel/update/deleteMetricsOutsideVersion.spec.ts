@@ -1,3 +1,13 @@
+/**
+ * @file Contrat testé : `update/deleteMetricsOutsideVersion.ts`
+ *
+ *   export default function deleteMetricsOutsideVersion(actionId: number, versionId: number, transaction: Transaction): Promise<unknown>
+ *
+ * DELETE FROM action_metrics WHERE fk_action = :actionId AND fk_version IS DISTINCT FROM :versionId
+ * (supprime anciennes versions, lignes sans version, années remplacées ou retirées).
+ * replacements { actionId, versionId }.
+ */
+
 import chai from 'chai';
 import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
@@ -7,15 +17,6 @@ import { rewiremock } from '#test/rewiremock';
 const { expect } = chai;
 chai.use(sinonChai);
 
-/**
- * Contrat testé : `update/deleteMetricsOutsideVersion.ts`
- *
- *   export default function deleteMetricsOutsideVersion(actionId: number, versionId: number, transaction: Transaction): Promise<unknown>
- *
- * DELETE FROM action_metrics WHERE fk_action = :actionId AND fk_version IS DISTINCT FROM :versionId
- * (supprime anciennes versions, lignes sans version, années remplacées ou retirées).
- * replacements { actionId, versionId }.
- */
 const sandbox = sinon.createSandbox();
 const stubs = {
     sequelize: {

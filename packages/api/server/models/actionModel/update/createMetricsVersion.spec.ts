@@ -1,3 +1,12 @@
+/**
+ * @file Contrat testé : `update/createMetricsVersion.ts`
+ *
+ *   export default function createMetricsVersion(actionId: number, authorId: number, transaction: Transaction): Promise<number>
+ *
+ * INSERT INTO action_metrics_versions(fk_action, version_at, version_by) ... RETURNING action_metrics_version_id
+ * avec replacements { actionId, authorId } ; version_at = CURRENT_TIMESTAMP côté SQL (jamais une date JS).
+ */
+
 import chai from 'chai';
 import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
@@ -7,14 +16,6 @@ import { rewiremock } from '#test/rewiremock';
 const { expect } = chai;
 chai.use(sinonChai);
 
-/**
- * Contrat testé : `update/createMetricsVersion.ts`
- *
- *   export default function createMetricsVersion(actionId: number, authorId: number, transaction: Transaction): Promise<number>
- *
- * INSERT INTO action_metrics_versions(fk_action, version_at, version_by) ... RETURNING action_metrics_version_id
- * avec replacements { actionId, authorId } ; version_at = CURRENT_TIMESTAMP côté SQL (jamais une date JS).
- */
 const sandbox = sinon.createSandbox();
 const stubs = {
     sequelize: {

@@ -1,20 +1,26 @@
 <template>
-    <p>
+    <DsfrButton
+        v-if="isButton"
+        :label="label"
+        :icon="buttonIcon"
+        :disabled="disabled || isLoading"
+        @click="download"
+    />
+    <div v-else>
+        <!-- aria-disabled (et non disabled) : le bouton garde le focus clavier pendant le téléchargement. -->
         <DsfrButton
-            v-if="isButton"
+            :label="label"
+            :icon="buttonIcon"
+            tertiary
+            no-outline
+            :aria-disabled="isLoading"
             @click="download"
-            :disabled="disabled || isLoading"
-        >
-            <Icon icon="file-excel" iconPosition="left" />
-            {{ label }}</DsfrButton
-        >
-        <template v-else>
-            <Link @click="download" :class="isLoading ? 'text-G300' : ''">
-                <Icon icon="file-excel" class="mr-1" />
-                {{ label }} </Link
-            ><Spinner class="ml-2" v-if="isLoading" /><br />
-        </template>
-    </p>
+        />
+        <!-- <output> permanent (région live) : seul son contenu dépend de isLoading. -->
+        <output class="fr-sr-only">
+            <template v-if="isLoading">Téléchargement en cours</template>
+        </output>
+    </div>
 </template>
 
 <script setup>
@@ -22,7 +28,6 @@ import { toRefs, ref, computed } from "vue";
 import { useNotificationStore } from "@/stores/notification.store";
 import downloadCsv from "@/utils/downloadCsv";
 import downloadBlob from "@/utils/downloadBlob";
-import { Icon, Link, Spinner } from "@resorptionbidonvilles/ui";
 import formatDate from "@common/utils/formatDate";
 
 const props = defineProps({
@@ -54,7 +59,7 @@ const { shape, label, filename, downloadFn, format, year } = toRefs(props);
 const emit = defineEmits(["export-error"]);
 const notificationStore = useNotificationStore();
 
-const isLoading = ref(null);
+const isLoading = ref(false);
 
 function notifyParentError(message) {
     emit("export-error", message);
@@ -103,5 +108,13 @@ async function download() {
     isLoading.value = false;
 }
 
-const isButton = computed(() => shape.value === "button");
+const isButton = computed(function computeIsButton() {
+    return shape.value === "button";
+});
+
+const buttonIcon = computed(function computeButtonIcon() {
+    return isLoading.value
+        ? { name: "ri:loader-4-line", animation: "spin" }
+        : "ri:file-excel-fill";
+});
 </script>

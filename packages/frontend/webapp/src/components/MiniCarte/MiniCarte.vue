@@ -1,5 +1,5 @@
 <template>
-    <img :src="locationImg" class="w-36" alt="" />
+    <img :src="locationImg" class="w-36 h-auto shrink-0" alt="" />
 </template>
 
 <script setup>
