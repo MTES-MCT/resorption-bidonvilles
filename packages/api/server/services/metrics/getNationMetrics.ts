@@ -21,8 +21,8 @@ const baseMetrics: (metricsLevel: 'nation' | 'region' | 'departement', metricsUi
     uid: metricsUid,
     name: metricsName,
     metrics: {
-        number_of_towns_with_water: 0,
-        number_of_persons_with_water: 0,
+        number_of_towns_with_water: { from: 0, to: 0 },
+        number_of_persons_with_water: { from: 0, to: 0 },
         number_of_persons: { from: 0, to: 0 },
         number_of_persons_european_10_and_over: { from: 0, to: 0 },
         number_of_towns: { from: 0, to: 0 },
@@ -45,7 +45,7 @@ function hasUnknownOrigin(row: NationMetricsRawData): boolean {
     return row.population_total === null || row.origins === null;
 }
 
-function incrementMetrics(metrics: NationMetrics['metrics'], row: NationMetricsRawData, period: 'from' | 'to', includeWater: boolean) {
+function incrementMetrics(metrics: NationMetrics['metrics'], row: NationMetricsRawData, period: 'from' | 'to') {
     const population = row.population_total ?? 0;
     const isEuropean10Plus = isEuropeanOriginWith10Plus(row);
     const isUnknown = hasUnknownOrigin(row);
@@ -58,9 +58,9 @@ function incrementMetrics(metrics: NationMetrics['metrics'], row: NationMetricsR
     metrics.number_of_towns_unknown_origin[period] += isUnknown ? 1 : 0;
     metrics.number_of_towns_out_of_date[period] += isOld ? 1 : 0;
 
-    if (includeWater && row.access_to_water) {
-        metrics.number_of_towns_with_water += 1;
-        metrics.number_of_persons_with_water += population;
+    if (row.access_to_water) {
+        metrics.number_of_towns_with_water[period] += 1;
+        metrics.number_of_persons_with_water[period] += population;
     }
 }
 
@@ -88,26 +88,24 @@ function processRowForPeriod(
     hashRegions: NationMetricsObject,
     hashDepartements: HashObject,
 ) {
-    const includeWater = period === 'to' && row.closed_at === null;
-
     // Données nationales
-    incrementMetrics(franceData.metrics, row, period, includeWater);
+    incrementMetrics(franceData.metrics, row, period);
 
     // Données outremer/métropole
     if (row.is_oversea) {
-        incrementMetrics(outremerData.metrics, row, period, includeWater);
+        incrementMetrics(outremerData.metrics, row, period);
     } else {
-        incrementMetrics(metropoleData.metrics, row, period, includeWater);
+        incrementMetrics(metropoleData.metrics, row, period);
     }
 
     // Données région
     ensureRegionExists(hashRegions, row);
-    incrementMetrics(hashRegions[row.region_code].metrics, row, period, includeWater);
+    incrementMetrics(hashRegions[row.region_code].metrics, row, period);
 
     // Données département
     ensureDepartementExists(hashRegions, hashDepartements, row);
     const departementMetrics = hashRegions[row.region_code].children[hashDepartements[row.departement_code]].metrics;
-    incrementMetrics(departementMetrics, row, period, includeWater);
+    incrementMetrics(departementMetrics, row, period);
 }
 
 const OUTREMER_REGION_CODES = new Set(['01', '02', '03', '04', '06']);

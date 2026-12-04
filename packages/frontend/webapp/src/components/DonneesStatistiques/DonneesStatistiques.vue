@@ -33,11 +33,7 @@
                 v-else-if="metricsStore.nationStatus !== 'loaded'"
             />
             <template v-else>
-                <Onglets
-                    :tabs="tabs"
-                    :activeTab="activeTab"
-                    @click="changeActiveTab"
-                />
+                <Onglets :tabs="tabs" :activeTab="activeTab" />
                 <Grille
                     v-if="activeTab === 'tableau'"
                     class="mt-6"
@@ -54,7 +50,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted } from "vue";
 import { useUserStore } from "@/stores/user.store";
 import { useMetricsStore } from "@/stores/metrics.store";
 import { useDepartementMetricsStore } from "@/stores/metrics.departement.store";
@@ -70,9 +66,8 @@ import ButtonContact from "@/components/ButtonContact/ButtonContact.vue";
 import ViewError from "@/components/ViewError/ViewError.vue";
 import DonneesStatistiquesDepartementBigFigures from "../DonneesStatistiquesDepartement/components/header/DonneesStatistiquesDepartementBigFigures.vue";
 
-const activeTab = ref("tableau");
 const departementMetricsStore = useDepartementMetricsStore();
-departementMetricsStore.activeTab = activeTab.value;
+departementMetricsStore.activeTab = "tableau";
 const metricsStore = useMetricsStore();
 const userStore = useUserStore();
 
@@ -90,12 +85,15 @@ if (userStore.user.intervention_areas.is_national) {
     });
 }
 
+// Le store est la source de vérité (Onglets y écrit via switchTab). Repli sur
+// "tableau" si la valeur ne correspond à aucun onglet (ex. "summary" après reset()).
+const activeTab = computed(() =>
+    tabs.some((tab) => tab.id === departementMetricsStore.activeTab)
+        ? departementMetricsStore.activeTab
+        : "tableau"
+);
+
 onMounted(() => {
     metricsStore.load();
 });
-
-const changeActiveTab = (tab) => {
-    activeTab.value = tab.target.id;
-    departementMetricsStore.activeTab = tab.target.id;
-};
 </script>

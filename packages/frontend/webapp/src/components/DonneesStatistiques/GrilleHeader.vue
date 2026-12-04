@@ -10,6 +10,7 @@
             <div><slot /></div>
             <div class="flex items-center space-x-1" v-if="sortable">
                 <span
+                    aria-hidden="true"
                     :class="
                         sortDirection === 'asc'
                             ? 'fr-icon-arrow-up-s-line'
@@ -20,6 +21,7 @@
                 ></span>
             </div>
             <span
+                aria-hidden="true"
                 class="fr-icon-arrow-down-s-line"
                 v-else-if="$slots.default"
             ></span>

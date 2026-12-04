@@ -9,22 +9,12 @@ vue
                 :sortDirection="getSortDirection('number_of_towns_with_water')"
                 @sort="handleSort"
             >
-                <div
-                    class="flex w-full flex-row items-center justify-center gap-2"
-                >
-                    <span>
-                        <Icon
-                            icon="faucet-drip"
-                            class="text-xl content-center h-full"
-                        />
-                    </span>
+                <GrilleHeaderLabel icon="faucet-drip">
                     <span class="flex flex-col leading-tight">
-                        <span class="whitespace-nowrap"
-                            >Sites avec accès à l'eau</span
-                        >
-                        <span>nbre hab. couverts</span>
+                        <span>Sites avec accès à l'eau</span>
+                        <span>Habitants couverts</span>
                     </span>
-                </div>
+                </GrilleHeaderLabel>
             </GrilleHeader>
             <GrilleHeader
                 sortable
@@ -32,36 +22,21 @@ vue
                 :sortDirection="getSortDirection('number_of_persons')"
                 @sort="handleSort"
             >
-                <div
-                    class="flex w-full flex-row items-center justify-center gap-2"
-                >
-                    <span>
-                        <Icon
-                            icon="user"
-                            class="text-xl content-center h-full"
-                        />
-                    </span>
+                <GrilleHeaderLabel icon="user">
                     <span>Habitants</span>
-                </div></GrilleHeader
-            >
+                </GrilleHeaderLabel>
+            </GrilleHeader>
             <GrilleHeader
                 :separator="false"
                 sortable
                 sortKey="number_of_towns"
                 :sortDirection="getSortDirection('number_of_towns')"
                 @sort="handleSort"
-                ><div
-                    class="flex w-full flex-row items-center justify-center gap-2"
-                >
-                    <span>
-                        <Icon
-                            icon="tent"
-                            class="text-xl content-center h-full"
-                        />
-                    </span>
-                    <span>Nombre de sites</span>
-                </div></GrilleHeader
             >
+                <GrilleHeaderLabel icon="tent">
+                    <span>Nombre de sites</span>
+                </GrilleHeaderLabel>
+            </GrilleHeader>
         </div>
 
         <GrilleLigne
@@ -86,8 +61,8 @@ export default {
 <script setup>
 import { toRefs, computed, ref, toRaw } from "vue";
 import GrilleHeader from "./GrilleHeader.vue";
+import GrilleHeaderLabel from "./GrilleHeaderLabel/GrilleHeaderLabel.vue";
 import GrilleLigne from "./GrilleLigne.vue";
-import { Icon } from "@resorptionbidonvilles/ui";
 
 const props = defineProps({
     metrics: {

@@ -3,20 +3,31 @@
         <component
             :is="linkTo ? 'router-link' : 'article'"
             v-bind="linkTo ? { to: linkTo } : {}"
-            class="grille-row cursor-pointer block py-2 bg-white"
-            :class="{
-                'grille-row--secondary': variant === 'secondary',
-                'grille-row--tertiary': variant === 'tertiary',
-            }"
+            class="group relative rounded cursor-pointer block py-2 bg-white"
             @click="toggle"
         >
-            <div
-                class="grid text-right"
+            <!-- Bordure décorative : inset à gauche/droite sans décaler le contenu -->
+            <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-y-0 rounded border border-[color:var(--border-default-grey)] group-hover:border-[color:var(--border-active-blue-france)]"
                 :class="
-                    variant === 'primary'
-                        ? 'grid-template'
-                        : `grid-template-${variant}`
+                    variant === 'secondary'
+                        ? 'left-4 right-4'
+                        : variant === 'tertiary'
+                        ? 'left-8 right-8'
+                        : 'left-0 right-0'
                 "
+            ></span>
+            <div
+                class="grid grid-template text-right"
+                :class="[
+                    variant === 'secondary'
+                        ? '[&>*:first-child]:pl-4 [&>*:last-child]:pr-4'
+                        : '',
+                    variant === 'tertiary'
+                        ? '[&>*:first-child]:pl-8 [&>*:last-child]:pr-8'
+                        : '',
+                ]"
             >
                 <GrilleCelluleHeader
                     :separator="false"
@@ -41,27 +52,40 @@
                 <GrilleCelluleEvolution>
                     <template v-slot:evolution>
                         <div
-                            class="flex h-6 w-full items-center justify-center"
+                            class="flex min-h-6 w-full items-center justify-center"
                             :class="townsWithWaterEvolutionColor"
                         >
                             <Icon
-                                :class="townsWithWaterEvolutionIconRotation"
+                                :class="[
+                                    townsWithWaterEvolutionIconRotation,
+                                    'fr-mr-1v',
+                                ]"
                                 icon="arrow-alt-circle-right"
                             />
-                            &nbsp;
+                            <span
+                                v-if="townsWithWaterEvolutionSrLabel"
+                                class="fr-sr-only"
+                                >{{ townsWithWaterEvolutionSrLabel }} :</span
+                            >
                             {{ townsWithWaterEvolutionWording }}
                         </div>
                     </template>
                     <template v-slot:figure>
                         <div class="text-center">
                             <div>
+                                <span class="fr-sr-only"
+                                    >Sites avec accès à l'eau :</span
+                                >
                                 {{ formatStat(townsWithWaterTo) }}
-                                ({{ townsWithWaterPercentage }}%)
+                                ({{ townsWithWaterPercentage }}&nbsp;%)
                             </div>
                             <span class="block">
+                                <span class="fr-sr-only"
+                                    >Habitants couverts :</span
+                                >
                                 <Icon icon="user" class="mr-1" />
                                 {{ formatStat(personsWithWaterTo) }}
-                                ({{ personsWithWaterPercentage }}%)
+                                ({{ personsWithWaterPercentage }}&nbsp;%)
                             </span>
                         </div>
                     </template>
@@ -69,14 +93,16 @@
                 <GrilleCelluleEvolution>
                     <template v-slot:evolution>
                         <div
-                            class="flex h-6 w-full items-center justify-center"
+                            class="flex min-h-6 w-full items-center justify-center"
                             :class="populationEvolutionColor"
                         >
                             <Icon
-                                :class="populationEvolutionIconRotation"
+                                :class="[
+                                    populationEvolutionIconRotation,
+                                    'fr-mr-1v',
+                                ]"
                                 icon="arrow-alt-circle-right"
                             />
-                            &nbsp;
                             {{ populationEvolutionWording }}
                         </div>
                     </template>
@@ -87,14 +113,13 @@
                 <GrilleCelluleEvolution :separator="false">
                     <template v-slot:evolution>
                         <div
-                            class="flex h-6 w-full items-center justify-center"
+                            class="flex min-h-6 w-full items-center justify-center"
                             :class="townEvolutionColor"
                         >
                             <Icon
-                                :class="townEvolutionIconRotation"
+                                :class="[townEvolutionIconRotation, 'fr-mr-1v']"
                                 icon="arrow-alt-circle-right"
                             />
-                            &nbsp;
                             {{ townEvolutionWording }}
                         </div>
                     </template>
@@ -129,6 +154,8 @@
 import { computed, toRefs } from "vue";
 import { useMetricsStore } from "@/stores/metrics.store";
 import formatStat from "@common/utils/formatStat";
+import { readFigure, computePercentage } from "@/utils/metricsFigures";
+import { useEvolution } from "@/composables/useEvolution";
 
 import GrilleCelluleHeader from "./GrilleCelluleHeader.vue";
 import GrilleCelluleEvolution from "./GrilleCelluleEvolution.vue";
@@ -173,227 +200,64 @@ function toggle() {
     metricsStore.collapsedStatuses[`${level}-${uid}`] = !collapsed.value;
 }
 
-// on setup l'affichage des variations de population
-const populationEvolution = computed(() => {
-    if (metrics.value.metrics.number_of_persons.from === 0) {
-        return null;
-    }
-    return Math.round(
-        ((metrics.value.metrics.number_of_persons.to -
-            metrics.value.metrics.number_of_persons.from) *
-            100) /
-            metrics.value.metrics.number_of_persons.from
-    );
-});
-
-const populationEvolutionWording = computed(() => {
-    if (populationEvolution.value === null) {
-        return "-";
-    }
-
-    return `${populationEvolution.value >= 0 ? "+" : "-"}${Math.abs(
-        populationEvolution.value
-    )}%`;
-});
-
-const populationEvolutionColor = computed(() => {
-    if (populationEvolution.value === null || populationEvolution.value === 0) {
-        return "bg-G200";
-    } else if (populationEvolution.value > 0) {
-        return "bg-red200 text-red700";
-    } else {
-        return "bg-green200 text-green700";
-    }
-});
-
-const populationEvolutionIconRotation = computed(() => {
-    if (populationEvolution.value === null || populationEvolution.value === 0) {
-        return "";
-    } else if (populationEvolution.value > 0) {
-        return "up";
-    } else {
-        return "down";
-    }
-});
-
-function readWaterMetric(metric, period) {
-    if (typeof metric === "number") {
-        return period === "to" ? metric : 0;
-    }
-
-    const value = metric?.[period];
-    return typeof value === "number" ? value : 0;
-}
-
 const townsWithWaterTo = computed(() =>
-    readWaterMetric(metrics.value.metrics.number_of_towns_with_water, "to")
+    readFigure(metrics.value.metrics.number_of_towns_with_water, "to")
 );
 const townsWithWaterFrom = computed(() =>
-    readWaterMetric(metrics.value.metrics.number_of_towns_with_water, "from")
+    readFigure(metrics.value.metrics.number_of_towns_with_water, "from")
 );
 const personsWithWaterTo = computed(() =>
-    readWaterMetric(metrics.value.metrics.number_of_persons_with_water, "to")
+    readFigure(metrics.value.metrics.number_of_persons_with_water, "to")
 );
 
-const townsWithWaterPercentage = computed(() => {
-    const townsCount = metrics.value.metrics.number_of_towns.to;
-    if (!townsCount) {
-        return 0;
-    }
+const townsWithWaterPercentage = computed(() =>
+    computePercentage(
+        townsWithWaterTo.value,
+        metrics.value.metrics.number_of_towns.to
+    )
+);
 
-    return Math.round((townsWithWaterTo.value * 100) / townsCount);
-});
+const personsWithWaterPercentage = computed(() =>
+    computePercentage(
+        personsWithWaterTo.value,
+        metrics.value.metrics.number_of_persons.to
+    )
+);
 
-const personsWithWaterPercentage = computed(() => {
-    const personsCount = metrics.value.metrics.number_of_persons.to;
-    if (!personsCount) {
-        return 0;
-    }
+// on setup l'affichage des variations de population, de sites et de sites avec eau
+const {
+    wording: populationEvolutionWording,
+    color: populationEvolutionColor,
+    iconRotation: populationEvolutionIconRotation,
+} = useEvolution(
+    () => metrics.value.metrics.number_of_persons.from,
+    () => metrics.value.metrics.number_of_persons.to
+);
 
-    return Math.round((personsWithWaterTo.value * 100) / personsCount);
-});
+const {
+    wording: townEvolutionWording,
+    color: townEvolutionColor,
+    iconRotation: townEvolutionIconRotation,
+} = useEvolution(
+    () => metrics.value.metrics.number_of_towns.from,
+    () => metrics.value.metrics.number_of_towns.to
+);
 
-const townsWithWaterEvolution = computed(() => {
-    const from = townsWithWaterFrom.value;
-    if (from <= 0) {
-        return null;
-    }
-
-    const to = townsWithWaterTo.value;
-    return Math.round(((to - from) * 100) / from);
-});
-
-const townsWithWaterEvolutionWording = computed(() => {
-    if (townsWithWaterEvolution.value === null) {
-        return "-";
-    }
-
-    return `${townsWithWaterEvolution.value >= 0 ? "+" : "-"}${Math.abs(
-        townsWithWaterEvolution.value
-    )}%`;
-});
-
-const townsWithWaterEvolutionColor = computed(() => {
-    if (
-        townsWithWaterEvolution.value === null ||
-        townsWithWaterEvolution.value === 0
-    ) {
-        return "bg-G200";
-    }
-
-    return townsWithWaterEvolution.value > 0
-        ? "bg-red200 text-red700"
-        : "bg-green200 text-green700";
-});
-
-const townsWithWaterEvolutionIconRotation = computed(() => {
-    if (
-        townsWithWaterEvolution.value === null ||
-        townsWithWaterEvolution.value === 0
-    ) {
-        return "";
-    }
-
-    return townsWithWaterEvolution.value > 0 ? "up" : "down";
-});
-
-// on setup l'affichage des variations de nombre de sites
-
-const townEvolution = computed(() => {
-    if (metrics.value.metrics.number_of_towns.from === 0) {
-        return null;
-    }
-    return Math.round(
-        ((metrics.value.metrics.number_of_towns.to -
-            metrics.value.metrics.number_of_towns.from) *
-            100) /
-            metrics.value.metrics.number_of_towns.from
-    );
-});
-
-const townEvolutionWording = computed(() => {
-    if (townEvolution.value === null) {
-        return "-";
-    }
-
-    return `${townEvolution.value >= 0 ? "+" : "-"}${Math.abs(
-        townEvolution.value
-    )}%`;
-});
-
-const townEvolutionColor = computed(() => {
-    if (townEvolution.value === null || townEvolution.value === 0) {
-        return "bg-G200";
-    } else if (townEvolution.value > 0) {
-        return "bg-red200 text-red700";
-    } else {
-        return "bg-green200 text-green700";
-    }
-});
-
-const townEvolutionIconRotation = computed(() => {
-    if (townEvolution.value === null || townEvolution.value === 0) {
-        return "";
-    } else if (townEvolution.value > 0) {
-        return "up";
-    } else {
-        return "down";
-    }
+const {
+    wording: townsWithWaterEvolutionWording,
+    color: townsWithWaterEvolutionColor,
+    iconRotation: townsWithWaterEvolutionIconRotation,
+    srLabel: townsWithWaterEvolutionSrLabel,
+} = useEvolution(townsWithWaterFrom, townsWithWaterTo, {
+    higherIsBetter: true,
+    srLabels: {
+        up: "Amélioration de l'accès à l'eau",
+        down: "Dégradation de l'accès à l'eau",
+    },
 });
 </script>
 
 <style scoped>
-.grille-row {
-    position: relative;
-    border-radius: 0.25rem;
-}
-
-.grille-row .grid > * {
-    box-sizing: border-box;
-}
-
-.grille-row::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    border: 1px solid #d6d6d6;
-    border-radius: 0.25rem;
-    pointer-events: none;
-}
-
-.grille-row:hover::before {
-    border-color: #000091;
-}
-
-.grille-row--secondary::before {
-    left: 1rem;
-    right: 1rem;
-}
-
-.grille-row--secondary .grid > :first-child {
-    padding-left: 1rem;
-}
-
-.grille-row--secondary .grid > :last-child {
-    padding-right: 1rem;
-}
-
-.grille-row--tertiary::before {
-    left: 2rem;
-    right: 2rem;
-}
-
-.grille-row--tertiary .grid > :first-child {
-    padding-left: 2rem;
-}
-
-.grille-row--tertiary .grid > :last-child {
-    padding-right: 2rem;
-}
-
 .down {
     transform: rotate(45deg);
 }
